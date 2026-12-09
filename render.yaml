@@ -1,6 +1,0 @@
-services:
- - type: web
-   name: metropolis
-   runtime: static
-   buildCommand: echo done
-   staticPublishPath: .
