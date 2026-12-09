@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metropolis – Spielzentrale</title>
+<style>
+:root{--bg:#070a12;--panel:#0f1624cc;--line:#ffffff17;--text:#eef2f9;--muted:#8e9bb2;--gold:#e0bb6a;--green:#4fe0a4;--red:#ff6b7a;--blue:#7aa8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.aurora i{position:absolute;width:560px;height:560px;border-radius:50%;filter:blur(110px);opacity:.28;animation:float 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:#3a63ff;left:-120px;top:-140px}.aurora i:nth-child(2){background:#d9a63c;right:-160px;top:20%;animation-delay:-6s}.aurora i:nth-child(3){background:#1fbf8f;left:30%;bottom:-260px;animation-delay:-11s;opacity:.18}
+@keyframes float{to{transform:translate(70px,50px) scale(1.15)}}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}.hidden{display:none!important}
+h1{font-size:28px;margin:0}h2{font-size:16px;margin:0 0 12px}p{margin:5px 0}.muted{color:var(--muted);font-size:13px}.small{font-size:12px}
+.panel{background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 50px #0005}
+.btn,input,select{background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:10px 14px;transition:.18s}
+input,select{width:100%}select option{background:#121a28}
+.btn:hover{border-color:var(--blue);transform:translateY(-2px)}.btn:active{transform:scale(.97)}
+.primary{border:0;background:linear-gradient(135deg,#f0d283,#c49a42);color:#18130a;font-weight:750;box-shadow:0 6px 20px #e0bb6a40}
+.danger{border-color:var(--red);color:var(--red)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>input,.row>select{width:auto}
+.tag{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#ffffff0a;color:var(--muted);border-radius:99px;padding:4px 10px;font-size:11px}
+.good{color:var(--green)}.bad{color:var(--red)}.spacer{height:14px}
+.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.formgrid{display:grid;gap:12px;margin-top:14px}
+.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#e0bb6a10;border-radius:0 12px 12px 0;color:var(--muted);font-size:13px}
+.entry{min-height:100vh;display:grid;place-items:center;padding:20px}
+.entrybox{max-width:960px;width:100%;display:grid;grid-template-columns:1.1fr .9fr;gap:16px;animation:rise .7s both}
+.hero{padding:0;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:460px;background:linear-gradient(180deg,#18274a,#0b101c)}
+.hero .txt{padding:30px}.hero h1{font-size:36px;line-height:1.1;margin-top:34px}
+.hero svg{display:block;width:100%}
+.brand{font-weight:800;letter-spacing:.14em;color:var(--gold)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.22em}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes enter{from{opacity:0;transform:translateY(16px) scale(.99);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.enter>*{animation:enter .5s both}.enter>*:nth-child(2){animation-delay:.07s}.enter>*:nth-child(3){animation-delay:.14s}.enter>*:nth-child(4){animation-delay:.21s}.enter>*:nth-child(5){animation-delay:.28s}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{padding:22px 14px;border-right:1px solid var(--line);background:#080c14cc;backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.side .brand{padding:0 10px 22px}
+.nav{border:0;background:transparent;text-align:left;padding:12px;border-radius:12px;color:var(--muted);display:flex;gap:11px;align-items:center;transition:.2s;position:relative;width:100%}
+.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav:hover{color:var(--text);background:#ffffff0a;transform:translateX(3px)}
+.nav.active{color:var(--text);background:linear-gradient(90deg,#e0bb6a26,transparent)}.nav.active:before{content:"";position:absolute;left:0;top:25%;bottom:25%;width:3px;border-radius:3px;background:var(--gold)}
+.badge{background:var(--gold);color:#18130a;font-size:11px;font-weight:800;border-radius:99px;padding:0 7px;margin-left:auto}
+.me{margin-top:auto;padding:13px;border:1px solid var(--line);border-radius:14px;background:#ffffff08}
+.content{padding:26px;max-width:1180px;width:100%;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.cur{position:relative;overflow:hidden}.cur .ic{position:absolute;right:14px;top:12px;font-size:34px;opacity:.14}
+.balance{font-size:28px;font-weight:780;margin:4px 0;letter-spacing:-.5px}.curname{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.statrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}.statrow:last-child{border:0}
+.list{display:grid;gap:9px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#ffffff06;border:1px solid var(--line);border-radius:14px;padding:12px;transition:.2s}.item:hover{background:#ffffff0c}
+.cardface{position:relative;overflow:hidden;border-radius:22px;padding:22px;aspect-ratio:1.68;max-width:430px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid #ffffff30;box-shadow:0 20px 45px #0007;transition:transform .4s;background:linear-gradient(135deg,#5a6472,#252b36)}
+.cardface:hover{transform:perspective(700px) rotateX(5deg) rotateY(-6deg) scale(1.02)}
+.cardface .pat{position:absolute;inset:0;opacity:.35;mix-blend-mode:overlay}
+.cardface:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff40 50%,transparent 65%);transform:translateX(-120%);animation:shine 5s infinite}
+@keyframes shine{40%,100%{transform:translateX(120%)}}
+.cardface>*{position:relative;z-index:1}
+.cardface.gold{background:linear-gradient(135deg,#f6dd8c,#a77d37 70%,#7a5a22);color:#241b08}
+.cardface.platinum{background:linear-gradient(135deg,#f0f5fa,#8a9db1 65%,#566879);color:#0f1a24}
+.cardface.black{background:linear-gradient(135deg,#2b303d,#07090e 70%);color:#f1e3b8;border-color:#e0bb6a55}
+.chip-ic{width:44px;height:32px;border-radius:7px;background:linear-gradient(135deg,#f3dd9b,#b58b3c);border:1px solid #0003}
+.cardtop{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+.owner{font-size:20px;font-weight:760}.num{font-size:12px;letter-spacing:.2em;opacity:.8}
+.bar{height:7px;border-radius:9px;background:#ffffff14;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#c49a42,#f0d283);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;font-weight:600}td{font-size:13px}
+tr.st{cursor:pointer;transition:.15s}tr.st:hover td{background:#ffffff08}tr.sel td{background:#e0bb6a12}
+.tablewrap{max-height:520px;overflow:auto}
+.chartbox{position:relative}.chartbox svg{width:100%;height:auto;display:block}
+.tip{position:absolute;top:0;pointer-events:none;background:#0b101c;border:1px solid var(--line);border-radius:9px;padding:4px 9px;font-size:12px;opacity:0;transition:opacity .15s;transform:translateX(-50%)}
+.draw{stroke-dasharray:1400;stroke-dashoffset:1400;animation:dash 1.3s ease forwards}@keyframes dash{to{stroke-dashoffset:0}}
+.pills{display:flex;gap:6px;margin:6px 0}.pill{border:1px solid var(--line);background:transparent;border-radius:99px;padding:3px 11px;font-size:12px;color:var(--muted)}.pill.on{color:#18130a;background:var(--gold);border-color:var(--gold)}
+.mini{background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:12px}
+.rank{display:flex;align-items:center;gap:14px}.rank .n{font-size:22px;font-weight:800;color:var(--gold);width:34px}
+#modal{position:fixed;inset:0;background:#03060bcc;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;z-index:20;animation:fade .3s}
+#modal .box{max-width:720px;width:100%;max-height:92vh;overflow:auto;animation:pop .45s cubic-bezier(.2,1.2,.3,1)}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.88) translateY(20px)}}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);padding:12px 18px;background:#162033;border:1px solid var(--gold);border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30}#toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;height:auto;z-index:5;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.side .brand,.me{display:none}#nav{display:flex}.nav{white-space:nowrap;padding:9px;width:auto}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.content{padding:16px}}
+@media(max-width:560px){.entrybox{grid-template-columns:1fr}.hero{min-height:300px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+
+<div id="entry" class="entry"><div class="entrybox">
+  <section class="panel hero">
+    <div class="txt"><div class="brand">METROPOLIS<small>SPIELZENTRALE · PROTOTYP</small></div><h1>Eine Stadt.<br>Viele Wege zum Erfolg.</h1><p class="muted">Dein persönlicher Zugang zur gemeinsamen Spielwelt.</p></div>
+    <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c4a8a"/><stop offset="1" stop-color="#0b101c"/></linearGradient></defs>
+    <g fill="url(#sk)"><rect x="10" y="60" width="30" height="60"/><rect x="45" y="35" width="26" height="85"/><rect x="76" y="70" width="34" height="50"/><rect x="115" y="15" width="30" height="105"/><rect x="150" y="50" width="36" height="70"/><rect x="192" y="28" width="28" height="92"/><rect x="226" y="62" width="32" height="58"/><rect x="263" y="8" width="26" height="112"/><rect x="294" y="45" width="34" height="75"/><rect x="334" y="68" width="28" height="52"/><rect x="366" y="38" width="30" height="82"/></g>
+    <g fill="#e0bb6a" opacity=".8"><rect x="120" y="24" width="4" height="4"/><rect x="132" y="40" width="4" height="4"/><rect x="268" y="20" width="4" height="4"/><rect x="278" y="48" width="4" height="4"/><rect x="198" y="40" width="4" height="4"/><rect x="52" y="48" width="4" height="4"/><rect x="372" y="52" width="4" height="4"/><rect x="160" y="64" width="4" height="4"/></g></svg>
+  </section>
+  <section class="panel">
+    <h2>Wie möchtest du starten?</h2>
+    <div class="row"><button class="btn primary" onclick="showForm('create')">Spiel erstellen</button><button class="btn" onclick="showForm('join')">Spiel beitreten</button></div>
+    <div class="formgrid">
+      <div class="field"><label>Dein Spielername</label><input id="player" value="Alex" maxlength="24"></div>
+      <div id="rolefield" class="field"><label>Demo-Rolle (später vom Spielleiter vergeben)</label><select id="rolepick"></select></div>
+      <div id="codefield" class="field hidden"><label>Spielcode</label><input id="code" placeholder="z. B. M7K4Q"></div>
+      <button class="btn primary" id="enterbtn" onclick="enterGame()">Spiel erstellen</button>
+    </div>
+    <div class="spacer"></div><div class="notice">Im echten Spiel: Beitritt per Code, jeder sieht nur sein eigenes Konto.</div>
+  </section>
+</div></div>
+
+<div id="app" class="app hidden">
+  <aside class="side">
+    <div class="brand">METROPOLIS<small>SPIELZENTRALE</small></div>
+    <div id="nav"></div>
+    <div class="me"><div class="small muted">DEIN SPIEL</div><b id="sidegame"></b><div class="small muted" id="siderole"></div><button class="btn small danger" style="margin-top:10px;width:100%" onclick="startConfirm('leave')">Spiel verlassen</button></div>
+  </aside>
+  <main class="content">
+    <div class="top"><div><div class="muted" id="gamelabel"></div><h1 id="pagetitle"></h1></div><div class="row"><span class="tag" id="roundtag"></span><span class="tag" id="totaltag"></span></div></div>
+    <div id="page"></div>
+  </main>
+</div>
+<div id="modal" class="hidden" onclick="if(event.target===this&&!C)closeModal()"><div class="box panel" id="modalbox"></div></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const ROLES=["Normalspieler","Investor","Bankdirektor","Polizeichef","Casinobesitzer","Spielleiter"];
+const CUR={cash:{n:"Spielgeld",s:"G",ic:"◈"},dirty:{n:"Schwarzgeld",s:"S₡",ic:"$"},chips:{n:"Pokerchips",s:"♠",ic:"♠"}};
+const LIMIT=2000,FEE=.05,SALARY=400,CHIP_ROUND=3;
+const OTHERS=[{n:"Bea",r:"Normalspieler",t:21400},{n:"Chris",r:"Bankdirektor",t:55200},{n:"Dana",r:"Casinobesitzer",t:34800},{n:"Eli",r:"Polizeichef",t:9800}];
+const ICONS={home:'<path d="M3 11l9-8 9 8v10H3z"/>',bank:'<path d="M3 10l9-6 9 6M5 10v9M10 10v9M14 10v9M19 10v9M3 21h18"/>',swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',stocks:'<path d="M3 17l5-6 4 3 8-9M15 5h5v5"/>',round:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',ok:'<path d="M5 12l5 5L20 7"/>',end:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>'};
+const PAGES={home:"Übersicht",bank:"Überweisung",swap:"Währungen tauschen",stocks:"Aktienmarkt",round:"Meine Runde",approvals:"Freigaben",end:"Spielende"};
+const NAVI={home:"home",bank:"bank",swap:"swap",stocks:"stocks",round:"round",approvals:"ok",end:"end"};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function gauss(){let u=0,v=Math.random();while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*v)}
+const CO=[["NOVA","Nova Energie","Energie",120,.035],["SOLR","Solaris Netz","Energie",45,.07],["PETR","Petra Öl","Energie",85,.04],["BYTE","ByteWerk","Technologie",210,.055],["CLDX","Cloudnine","Technologie",150,.05],["CHIP","Chipforge","Technologie",95,.08],["STRM","StreamBox","Technologie",75,.06],["CBDX","CBD Finanz","Finanzen",200,.04],["METB","Metropolitan Bank","Finanzen",130,.04],["AEGI","Aegis Versicherung","Finanzen",90,.025],["VITA","Vita Klinik","Gesundheit",95,.03],["PHRM","Pharmanova","Gesundheit",175,.07],["MEDI","MediTech","Gesundheit",60,.07],["FRSH","FreshMarkt","Konsum",55,.025],["LUXE","Maison Luxe","Konsum",300,.05],["DAYS","Daily Goods","Konsum",40,.025],["GRND","Grand Hotel Central","Konsum",160,.04],["FUNX","Funworld","Konsum",60,.06],["BLDR","Bauwerk AG","Bau & Industrie",110,.04],["STEL","Stahlwerk Nord","Bau & Industrie",70,.05],["ROBO","Robotec","Bau & Industrie",140,.06],["HARB","Harbor Logistik","Logistik",80,.04],["RAIL","Grand Railway","Logistik",65,.03],["SKYW","Skyway Air","Logistik",50,.08],["SEED","SeedSpark","Startup",18,.17],["PION","Pionier Labs","Startup",32,.21]];
+const EVENTS=[["Konjunkturhoch: Die Wirtschaft wächst stärker als erwartet",.03,{}],["Wirtschaftskrise: Die Konjunktur bricht ein",-.05,{}],["Die Zentralbank senkt die Zinsen",.015,{"Technologie":.03,"Bau & Industrie":.02,"Finanzen":-.02}],["Die Zentralbank erhöht die Zinsen",-.015,{"Technologie":-.03,"Bau & Industrie":-.02,"Finanzen":.03}],["Ölpreisschock erschüttert die Märkte",-.01,{"Energie":.06,"Logistik":-.04}],["Pandemiewarnung der Gesundheitsbehörde",-.02,{"Gesundheit":.07,"Logistik":-.04,"Konsum":-.03}],["Bankenkrise verunsichert Anleger",-.025,{"Finanzen":-.08}],["Infrastrukturprogramm beschlossen",.01,{"Bau & Industrie":.06,"Logistik":.03}],["Technologiemesse eröffnet",.005,{"Technologie":.05,"Startup":.06}],["Konsumklima steigt auf Rekordhoch",.01,{"Konsum":.05}],["Handelskonflikt eskaliert",-.015,{"Logistik":-.045,"Bau & Industrie":-.03}],["Risikokapital strömt in den Markt",.005,{"Startup":.1}],["Anleger fliehen aus riskanten Werten",-.005,{"Startup":-.12}],["Steuerreform entlastet Unternehmen",.02,{}],["Ruhiger Handelstag",0,{}]];
+let C=null,ended=false;
+let S={name:"Alex",role:"Normalspieler",game:"M7K4Q",round:1,page:"home",cash:12000,dirty:800,chips:250,park:6400,used:0,pending:[],turnReq:false,log:[],sel:"NOVA",range:30,lastEvent:"Der Markt eröffnet ruhig.",hold:{NOVA:{q:12,avg:112},BYTE:{q:3,avg:198}},co:[],hist:{}};
+S.co=CO.map(c=>({t:c[0],n:c[1],s:c[2],p:c[3],vol:c[4],start:c[2]==="Startup"}));
+S.co.forEach(c=>{let p=c.p,a=[];for(let i=0;i<60;i++){a.unshift(p);p=Math.max(1,p/(1+c.vol*.5*gauss()))}a.push(c.p);S.hist[c.t]=a.slice(1)});
+const co=t=>S.co.find(c=>c.t===t);
+const money=n=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:0}).format(Math.round(n));
+const m2=n=>new Intl.NumberFormat("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+/* Kartenstufe und Endwertung: nur Geld, alle drei Währungen gleich viel wert, ohne Aktien */
+const total=()=>S.cash+S.dirty+S.chips;
+function tier(){let t=total();return t>=100000?["black","Black Card"]:t>=50000?["platinum","Platin"]:t>=20000?["gold","Gold"]:["","Standard"]}
+const nextTier=()=>{let t=total();return t>=100000?null:t>=50000?["Black",100000]:t>=20000?["Platin",50000]:["Gold",20000]};
+function toast(m){let e=$("#toast");e.textContent=m;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2800)}
+let mode="create";
+$("#rolepick").innerHTML=ROLES.map(r=>`<option>${r}</option>`).join("");
+function showForm(m){mode=m;$("#codefield").classList.toggle("hidden",m!=="join");$("#rolefield").classList.toggle("hidden",m==="join");$("#enterbtn").textContent=m==="create"?"Spiel erstellen":"Beitreten"}
+function enterGame(){S.name=$("#player").value.trim()||"Alex";if(mode==="join"&&$("#code").value.trim())S.game=$("#code").value.trim().toUpperCase();S.role=mode==="join"?"Normalspieler":$("#rolepick").value;ended=false;$("#entry").classList.add("hidden");$("#app").classList.remove("hidden");$("#sidegame").textContent=S.game;$("#gamelabel").textContent="SPIEL · "+S.game;go("home")}
+function go(p){S.page=p;render(true)}
+const visiblePages=()=>Object.keys(PAGES).filter(k=>k!=="end"||S.role==="Spielleiter");
+function render(anim){
+ if(!visiblePages().includes(S.page))S.page="home";
+ $("#nav").innerHTML=visiblePages().map(k=>`<button class="nav ${S.page===k?"active":""}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ICONS[NAVI[k]]}</svg>${PAGES[k]}${k==="approvals"&&S.pending.length?`<span class="badge">${S.pending.length}</span>`:""}</button>`).join("");
+ $("#pagetitle").textContent=PAGES[S.page];$("#roundtag").textContent="Runde "+S.round;$("#totaltag").textContent="Geld "+money(total())+" G";$("#siderole").textContent=S.name+" · "+S.role;
+ let pg=$("#page");pg.innerHTML=({home,bank,swap,stocks,round,approvals,end:endPage})[S.page]();pg.classList.remove("enter");if(anim){void pg.offsetWidth;pg.classList.add("enter")}
+ if(S.page==="stocks")bindChart()}
+/* ---- Bestätigung (3 Stufen) ---- */
+function startConfirm(kind){C={kind,step:1};drawConfirm()}
+function drawConfirm(){
+ let leave=C.kind==="leave",word=leave?"VERLASSEN":"SPIELENDE";
+ let t1=leave?"Möchtest du das Spiel wirklich verlassen?":"Möchtest du das Spiel wirklich beenden?";
+ let t2=leave?"Dein Konto und deine Aktien bleiben nicht für dich reserviert. Bist du sicher?":"Für alle Spieler wird die Endwertung erstellt. Das kann nicht rückgängig gemacht werden.";
+ let body=C.step===1?`<p>${t1}</p><div class="row" style="margin-top:14px"><button class="btn danger" onclick="C.step=2;drawConfirm()">Ja, weiter</button><button class="btn primary" onclick="cancelConfirm()">Abbrechen</button></div>`
+ :C.step===2?`<p>${t2}</p><div class="row" style="margin-top:14px"><button class="btn danger" onclick="C.step=3;drawConfirm()">Ja, ich bin sicher</button><button class="btn primary" onclick="cancelConfirm()">Abbrechen</button></div>`
+ :`<p>Letzter Schritt: Tippe <b>${word}</b> ein, um zu bestätigen.</p><input id="cw" placeholder="${word}" autocomplete="off" style="margin-top:10px" oninput="$('#cgo').disabled=this.value.trim().toUpperCase()!=='${word}'"><div class="row" style="margin-top:14px"><button class="btn danger" id="cgo" disabled onclick="finishConfirm()">Endgültig bestätigen</button><button class="btn primary" onclick="cancelConfirm()">Abbrechen</button></div>`;
+ $("#modalbox").innerHTML=`<span class="tag">Sicherheitsabfrage · Schritt ${C.step} von 3</span><h2 style="font-size:20px;margin-top:10px">${leave?"Spiel verlassen":"Spiel beenden"}</h2>${body}`;$("#modal").classList.remove("hidden")}
+function cancelConfirm(){C=null;closeModal()}
+function finishConfirm(){let k=C.kind;C=null;closeModal();
+ if(k==="leave"){$("#app").classList.add("hidden");$("#entry").classList.remove("hidden");toast("Du hast das Spiel verlassen")}
+ else{ended=true;render(true)}}
+/* ---- Spielende ---- */
+function endPage(){
+ let list=[{n:S.name+" (du)",r:S.role,t:total()},...OTHERS].sort((a,b)=>b.t-a.t);
+ let board=`<div class="list">${list.map((p,i)=>`<div class="item"><div class="rank"><span class="n">${i+1}</span><div><b>${p.n}</b><div class="muted">${p.r}</div></div></div><b>${money(p.t)} G</b></div>`).join("")}</div>`;
+ return `<section class="panel"><div class="top"><div><h2>Spielende und Endwertung</h2><p class="muted">Gewertet wird nur das Geld auf dem Konto. Spielgeld, Schwarzgeld und Pokerchips sind gleich viel wert. Aktien zählen nicht.</p></div>${ended?'<span class="tag good">Spiel beendet</span>':'<span class="tag">Läuft</span>'}</div>
+ ${ended?`<div class="notice" style="margin-bottom:14px">Sieger: <b>${list[0].n}</b> mit ${money(list[0].t)} G</div>`:`<div class="muted" style="margin-bottom:10px">Zwischenstand (Demo-Werte für andere Spieler):</div>`}${board}
+ ${ended?"":`<div class="spacer"></div><button class="btn danger" onclick="startConfirm('end')">Spiel beenden</button>`}</section>`}
+/* ---- Übersicht ---- */
+function pat(k){return k==="black"?`<svg class="pat" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#e0bb6a" stroke-width=".5">${[...Array(14)].map((_,i)=>`<circle cx="150" cy="30" r="${8+i*8}"/>`).join("")}</g></svg>`:`<svg class="pat" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#fff" stroke-width=".6">${[...Array(16)].map((_,i)=>`<path d="M-10 ${i*9} Q50 ${i*9-20} 100 ${i*9} T210 ${i*9}"/>`).join("")}</g></svg>`}
+function holdVal(){return Object.entries(S.hold).reduce((a,[t,h])=>a+h.q*co(t).p,0)}
+function home(){let [cls,lvl]=tier(),nt=nextTier(),pct=nt?Math.min(100,total()/nt[1]*100):100;
+ return `<div class="grid">${Object.keys(CUR).map(k=>`<div class="panel cur"><div class="ic">${CUR[k].ic}</div><div class="curname">${CUR[k].n}</div><div class="balance">${money(S[k])} <span class="muted">${CUR[k].s}</span></div></div>`).join("")}</div><div class="spacer"></div>
+ <div class="two"><section class="panel"><h2>Deine Kontokarte</h2><div class="cardface ${cls}">${pat(cls)}<div class="cardtop"><span>${lvl}</span><span>Metropolis</span></div><div class="chip-ic"></div><div><div class="owner">${S.name}</div><div class="num">•••• •••• •••• ${String(S.game).slice(-4)}</div></div></div>
+ <div class="spacer"></div><div class="small muted">${nt?`Noch ${money(nt[1]-total())} G bis ${nt[0]} · Gold 20.000 · Platin 50.000 · Black 100.000`:"Höchste Stufe erreicht"} · zählt nur Geld, keine Aktien</div><div class="bar"><i style="width:${pct}%"></i></div>
+ <div class="row" style="margin-top:12px"><button class="btn small" onclick="S.cash+=10000;render()">Demo: +10.000 G</button><button class="btn small" onclick="S.cash=12000;S.dirty=800;S.chips=250;render()">Zurücksetzen</button></div></section>
+ <section class="panel"><h2>Deine Position</h2><div class="statrow"><span class="muted">Rolle</span><b style="color:var(--gold)">${S.role}</b></div><div class="statrow"><span class="muted">Aktienwert (zählt nicht für Karte)</span><b>${money(holdVal())} G</b></div><div class="statrow"><span class="muted">Parkkasse</span><b>${money(S.park)} G</b></div><div class="statrow"><span class="muted">Letztes Ereignis</span><span class="small" style="max-width:55%;text-align:right">${S.lastEvent}</span></div>
+ <div class="spacer"></div><div class="row"><button class="btn primary" onclick="go('bank')">Überweisen</button><button class="btn" onclick="go('swap')">Tauschen</button><button class="btn" onclick="go('stocks')">Aktien</button></div></section></div>`}
+/* ---- Bank ---- */
+function opts(){return OTHERS.map(o=>`<option>${o.n} · ${o.r}</option>`).join("")}
+function curOpts(){return Object.keys(CUR).map(k=>`<option value="${k}">${CUR[k].n} (${CUR[k].s})</option>`).join("")}
+function bank(){return `<div class="two"><section class="panel"><h2>Überweisung</h2><div class="formgrid"><div class="field"><label>Empfänger</label><select id="rec">${opts()}</select></div><div class="field"><label>Währung</label><select id="cu">${curOpts()}</select></div><div class="field"><label>Betrag</label><input id="am" type="number" min="1" placeholder="z. B. 250"></div><button class="btn primary" onclick="transfer()">Überweisen</button></div>
+ <div class="spacer"></div><div class="notice">Spieler überweisen direkt. Überweist der <b>Bankdirektor</b> an sich selbst oder von der Parkkasse an sich, braucht es die Freigabe des Polizeichefs.</div></section>
+ <section class="panel"><h2>Dein Konto</h2>${Object.keys(CUR).map(k=>`<div class="statrow"><span>${CUR[k].n}</span><b>${money(S[k])} ${CUR[k].s}</b></div>`).join("")}</section></div><div class="spacer"></div>${logPanel()}`}
+function logPanel(){return `<section class="panel"><h2>Protokoll</h2><div class="list">${S.log.length?S.log.slice(0,12).map(x=>`<div class="item"><span>${x}</span><span class="tag">Buchung</span></div>`).join(""):'<p class="muted">Noch keine Buchungen.</p>'}</div></section>`}
+function transfer(){let to=$("#rec").value.split(" · ")[0],k=$("#cu").value,a=Math.floor(+$("#am").value);if(a<=0){toast("Bitte einen gültigen Betrag eingeben");return}if(a>S[k]){toast("Nicht genug "+CUR[k].n);return}
+ S[k]-=a;S.log.unshift(`Überweisung ${money(a)} ${CUR[k].s} an ${to}`);toast("Überwiesen an "+to);render()}
+/* ---- Tausch ---- */
+function swap(){let left=Math.max(0,LIMIT-S.used),chipsOk=S.round>=CHIP_ROUND;return `<div class="two"><section class="panel"><h2>Währung tauschen</h2><div class="row"><div class="field" style="flex:1"><label>Von</label><select id="from" onchange="prev()">${curOpts()}</select></div><div class="field" style="flex:1"><label>Nach</label><select id="to" onchange="prev()">${curOpts().replace('value="cash"','value="cash" selected')}</select></div></div>
+ <div class="formgrid"><div class="field"><label>Betrag, den du abgibst</label><input id="sa" type="number" min="1" placeholder="Betrag" oninput="prev()"></div><div id="pv" class="mini muted">Gib einen Betrag ein.</div><button class="btn primary" onclick="doSwap()">Jetzt tauschen</button></div></section>
+ <section class="panel"><h2>Regeln</h2><div class="statrow"><span class="muted">Kurs</span><b>1 : 1</b></div><div class="statrow"><span class="muted">Casino-Gebühr bei Pokerchips</span><b>5 %</b></div><div class="statrow"><span class="muted">Pokerchips tauschen</span><b class="${chipsOk?"good":"bad"}">${chipsOk?"freigeschaltet":"ab Runde "+CHIP_ROUND}</b></div><div class="statrow"><span class="muted">Schwarzgeld-Limit / Runde</span><b>${money(LIMIT)}</b></div><div class="statrow"><span class="muted">Diese Runde noch möglich</span><b class="${left?"good":"bad"}">${money(left)}</b></div><div class="bar"><i style="width:${S.used/LIMIT*100}%"></i></div>
+ <p class="small muted" style="margin-top:12px">Tausche mit Schwarzgeld sind in beide Richtungen auf 2.000 pro Runde begrenzt, auch von Pokerchips. Pokerchips kaufen und auszahlen geht erst ab Runde 3. Die Gebühr geht an den Casinobesitzer.</p></section></div><div class="spacer"></div>${logPanel()}`}
+function calc(){let f=$("#from").value,t=$("#to").value,a=Math.floor(+$("#sa").value)||0;let fee=(f==="chips"||t==="chips")?Math.floor(a*FEE):0;return{f,t,a,fee,get:a-fee}}
+function prev(){let c=calc();$("#pv").innerHTML=c.a>0?`Du erhältst <b>${money(c.get)} ${CUR[c.t].s}</b>${c.fee?` · Gebühr ${money(c.fee)} an den Casinobesitzer`:""}`:"Gib einen Betrag ein."}
+function doSwap(){let c=calc();if(c.f===c.t){toast("Bitte zwei verschiedene Währungen wählen");return}if(c.a<=0){toast("Ungültiger Betrag");return}
+ if((c.f==="chips"||c.t==="chips")&&S.round<CHIP_ROUND){toast("Pokerchips tauschen geht erst ab Runde "+CHIP_ROUND);return}
+ if(c.a>S[c.f]){toast("Nicht genug "+CUR[c.f].n);return}
+ if((c.f==="dirty"||c.t==="dirty")&&S.used+c.a>LIMIT){toast("Rundenlimit überschritten – noch "+money(LIMIT-S.used)+" möglich");return}
+ if(c.f==="dirty"||c.t==="dirty")S.used+=c.a;S[c.f]-=c.a;S[c.t]+=c.get;
+ if(c.fee&&S.role==="Casinobesitzer")S[c.t]+=c.fee;
+ S.log.unshift(`Tausch ${money(c.a)} ${CUR[c.f].s} → ${money(c.get)} ${CUR[c.t].s}${c.fee?` (Gebühr ${money(c.fee)})`:""}`);toast("Getauscht");render()}
+/* ---- Aktien ---- */
+const pctc=c=>{let h=S.hist[c.t];return(h.at(-1)/h.at(-2)-1)*100};
+function pathFor(d,w,h,pad){let mn=Math.min(...d),mx=Math.max(...d),r=mx-mn||1,X=i=>i*w/(d.length-1),Y=v=>pad+(1-(v-mn)/r)*(h-2*pad);let p=`M${X(0)},${Y(d[0])}`;for(let i=1;i<d.length;i++){let cx=(X(i-1)+X(i))/2;p+=` C${cx},${Y(d[i-1])} ${cx},${Y(d[i])} ${X(i)},${Y(d[i])}`}return{p,X,Y,mn,mx}}
+function bigChart(c){let d=S.hist[c.t].slice(-S.range),W=600,H=230,up=d.at(-1)>=d[0],col=up?"#4fe0a4":"#ff6b7a",g=pathFor(d,W,H,18),id="g"+c.t;
+ return `<div class="chartbox" id="cb"><svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".4"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+ ${[0,1,2,3].map(i=>`<line x1="0" x2="${W}" y1="${18+i*(H-36)/3}" y2="${18+i*(H-36)/3}" stroke="#fff" stroke-opacity=".06"/>`).join("")}
+ <path d="${g.p} L${W},${H} L0,${H}Z" fill="url(#${id})"/><path class="draw" d="${g.p}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" pathLength="1400"/>
+ <line id="vl" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".3" stroke-dasharray="4" opacity="0"/><circle id="dot" r="5" fill="${col}" stroke="#fff" stroke-width="2" opacity="0"/>
+ <circle cx="${W}" cy="${g.Y(d.at(-1))}" r="5" fill="${col}"><animate attributeName="r" values="5;9;5" dur="2s" repeatCount="indefinite"/></circle>
+ <text x="6" y="12" fill="#8e9bb2" font-size="11">${m2(g.mx)}</text><text x="6" y="${H-4}" fill="#8e9bb2" font-size="11">${m2(g.mn)}</text></svg><div class="tip" id="tip"></div></div>`}
+function bindChart(){let cb=$("#cb");if(!cb)return;let c=co(S.sel),d=S.hist[c.t].slice(-S.range),W=600,H=230,g=pathFor(d,W,H,18);
+ cb.onmousemove=e=>{let r=cb.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,i=Math.max(0,Math.min(d.length-1,Math.round(x*(d.length-1)))),px=g.X(i),py=g.Y(d[i]);
+  let vl=$("#vl"),dot=$("#dot"),tip=$("#tip");vl.setAttribute("x1",px);vl.setAttribute("x2",px);vl.setAttribute("opacity",1);dot.setAttribute("cx",px);dot.setAttribute("cy",py);dot.setAttribute("opacity",1);
+  tip.style.opacity=1;tip.style.left=(px/W*100)+"%";tip.textContent=m2(d[i])+" G · vor "+(d.length-1-i)+" Rd."};
+ cb.onmouseleave=()=>{["#vl","#dot"].forEach(s=>$(s).setAttribute("opacity",0));$("#tip").style.opacity=0}}
+function spark(d,col){d=d.slice(-20);let g=pathFor(d,80,26,2);return `<svg width="80" height="26"><path d="${g.p}" fill="none" stroke="${col}" stroke-width="2"/></svg>`}
+function stocks(){let c=co(S.sel),h=S.hold[c.t]||{q:0,avg:0},ch=pctc(c),rate=S.role==="Investor"?2.5:5;
+ return `<div class="two"><section class="panel"><h2>26 Unternehmen</h2><div class="tablewrap"><table><thead><tr><th>Aktie</th><th>Branche</th><th>Kurs</th><th>Verlauf</th></tr></thead><tbody>${S.co.map(x=>{let k=pctc(x);return `<tr class="st ${x.t===S.sel?"sel":""}" onclick="S.sel='${x.t}';render(false)"><td><b>${x.t}</b><div class="muted">${x.n}</div></td><td>${x.s}${x.start?' <span class="tag">Risiko</span>':""}</td><td>${m2(x.p)}<div class="${k>=0?"good":"bad"} small">${k>=0?"+":""}${k.toFixed(1)} %</div></td><td>${spark(S.hist[x.t],k>=0?"#4fe0a4":"#ff6b7a")}</td></tr>`}).join("")}</tbody></table></div></section>
+ <section class="panel"><span class="tag">${c.s}${c.start?" · Startup":""}</span><h2 style="font-size:21px;margin-top:9px">${c.n} <span class="muted">${c.t}</span></h2><div class="balance">${m2(c.p)} G <span class="${ch>=0?"good":"bad"}" style="font-size:15px">${ch>=0?"▲":"▼"} ${Math.abs(ch).toFixed(1)} %</span></div>
+ <div class="pills">${[10,30,60].map(n=>`<button class="pill ${S.range===n?"on":""}" onclick="S.range=${n};render(false)">${n} Rd.</button>`).join("")}</div>${bigChart(c)}
+ <div class="statrow"><span class="muted">Dein Bestand</span><b>${h.q} Stk. · Ø ${m2(h.avg)}</b></div>
+ <div class="row" style="margin-top:12px"><input id="qty" type="number" min="1" value="1" style="width:84px"><button class="btn primary" onclick="trade(1)">Kaufen</button><button class="btn" onclick="trade(-1)">Verkaufen</button></div>
+ <p class="small muted">Bei Gewinn gehen ${rate} % des Gewinns in die Parkkasse (Investor 2,5 %, sonst 5 %).</p></section></div>`}
+function trade(d){let c=co(S.sel),q=Math.max(1,Math.floor(+$("#qty").value||1)),h=S.hold[c.t]||(S.hold[c.t]={q:0,avg:0});
+ if(d>0){let t=c.p*q;if(t>S.cash){toast("Nicht genug Spielgeld");return}h.avg=(h.avg*h.q+t)/(h.q+q);h.q+=q;S.cash-=t;toast(q+" × "+c.t+" gekauft")}
+ else{if(h.q<q){toast("Nicht genug Aktien");return}let profit=(c.p-h.avg)*q,sh=Math.max(0,profit)*(S.role==="Investor"?.025:.05);h.q-=q;S.cash+=c.p*q-sh;S.park+=sh;if(!h.q)h.avg=0;toast("Verkauft · Parkkasse +"+m2(sh)+" G")}render(false)}
+function marketEvent(){let e=EVENTS[Math.floor(Math.random()*EVENTS.length)],mv=[];
+ S.co.forEach(c=>{let r=e[1]+(e[2][c.s]||0)+c.vol*gauss()*.6;if(c.start){let x=Math.random();if(x<.07)r+=rnd(.3,.8);else if(x<.14)r-=rnd(.25,.45)}r=Math.max(-.5,Math.min(1,r));c.p=Math.max(1,c.p*(1+r));S.hist[c.t].push(c.p);mv.push({c,r})});
+ S.lastEvent=e[0];mv.sort((a,b)=>Math.abs(b.r)-Math.abs(a.r));return{e,mv:mv.slice(0,4)}}
+function showModal(ev){let cards=ev.mv.map(m=>{let d=S.hist[m.c.t].slice(-20),col=m.r>=0?"#4fe0a4":"#ff6b7a",W=300,H=90,g=pathFor(d,W,H,6);return `<div class="mini"><b>${m.c.t}</b> <span class="muted">${m.c.n}</span><div class="${m.r>=0?"good":"bad"}" style="font-size:20px;font-weight:750">${m.r>=0?"▲ +":"▼ "}${(m.r*100).toFixed(1)} %</div><svg viewBox="0 0 ${W} ${H}" style="width:100%"><path class="draw" d="${g.p}" fill="none" stroke="${col}" stroke-width="3" pathLength="1400"/></svg><div class="small muted">Kurs ${m2(m.c.p)} G</div></div>`}).join("");
+ $("#modalbox").innerHTML=`<span class="tag">Rundenende · Aktienereignis</span><h2 style="font-size:22px;margin-top:10px">${ev.e[0]}</h2><p class="muted">Die größten Bewegungen dieser Runde:</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0">${cards}</div><div class="row"><button class="btn primary" onclick="closeModal();go('stocks')">Zum Aktienmarkt</button><button class="btn" onclick="closeModal()">Schließen</button></div>`;$("#modal").classList.remove("hidden")}
+function closeModal(){$("#modal").classList.add("hidden")}
+/* ---- Runde & Freigaben ---- */
+function round(){let sal=S.role==="Bankdirektor"?500:SALARY;return `<div class="two"><section class="panel"><h2>Deine Runde</h2><p class="muted">Nach deinem Zug meldest du die Runde. Der Bankdirektor bestätigt, danach wird der Lohn gezahlt. Ist die Runde komplett, zieht das Spiel ein Aktienereignis.</p>
+ <div class="notice" style="margin:14px 0">Lohn (Platzhalter): <b>${sal} G</b> pro Runde. Normalspieler ziehen zusätzlich Bonuskarten, z. B. Treuebonus.</div>
+ ${S.turnReq?'<span class="tag">Wartet auf Freigabe</span>':'<button class="btn primary" onclick="reqTurn()">Runde als beendet melden</button>'}</section>
+ <section class="panel"><h2>Ablauf</h2><div class="list">${["Spieler beendet Zug","Bankdirektor bestätigt, Lohn wird gezahlt","Alle fertig: Rundenende","Aktienereignis mit Chart-Fenster"].map((x,i)=>`<div class="item"><span>${i+1}. ${x}</span></div>`).join("")}</div></section></div>`}
+function reqTurn(){S.pending.unshift({type:"turn",title:"Rundenabschluss · "+S.name,detail:"Lohn beantragt",appr:"Bankdirektor"});S.turnReq=true;toast("Abschluss gemeldet");go("approvals")}
+function approvals(){let can=["Bankdirektor","Polizeichef","Spielleiter"].includes(S.role);
+ return `<section class="panel"><div class="top"><div><h2>Freigaben</h2><p class="muted">Offene Anfragen, die eine Rolle bestätigen muss.</p></div><span class="tag">${S.pending.length} offen</span></div>${S.pending.length?`<div class="list">${S.pending.map((p,i)=>`<div class="item"><div><b>${p.title}</b><div class="muted">${p.detail}</div></div>${can?`<button class="btn primary" onclick="approve(${i})">Freigeben</button>`:`<span class="tag">Wartet auf ${p.appr}</span>`}</div>`).join("")}</div>`:'<p class="muted">Keine offenen Anfragen.</p>'}</section>
+ <div class="spacer"></div><section class="panel"><h2>Demo: Rolle wechseln</h2><div class="row"><select id="rs">${ROLES.map(r=>`<option ${r===S.role?"selected":""}>${r}</option>`).join("")}</select><button class="btn" onclick="S.role=$('#rs').value;render(false)">Wechseln</button></div></section>`}
+function approve(i){let p=S.pending[i];S.pending.splice(i,1);if(p.type==="turn"){S.cash+=S.role==="Bankdirektor"?500:SALARY;S.turnReq=false;S.round++;S.used=0;S.log.unshift("Runde "+(S.round-1)+": Lohn ausgezahlt");let ev=marketEvent();render(false);showModal(ev);return}render(false)}
+showForm("create");
+</script>
+</body>
+</html>
