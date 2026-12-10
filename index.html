@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metropolis – Spielzentrale</title>
+<style>
+:root{--bg:#070a12;--panel:#0f1624cc;--line:#ffffff17;--text:#eef2f9;--muted:#8e9bb2;--gold:#e0bb6a;--green:#4fe0a4;--red:#ff6b7a;--blue:#7aa8ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.aurora i{position:absolute;width:560px;height:560px;border-radius:50%;filter:blur(110px);opacity:.28;animation:float 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:#3a63ff;left:-120px;top:-140px}.aurora i:nth-child(2){background:#d9a63c;right:-160px;top:20%;animation-delay:-6s}.aurora i:nth-child(3){background:#1fbf8f;left:30%;bottom:-260px;animation-delay:-11s;opacity:.18}
+@keyframes float{to{transform:translate(70px,50px) scale(1.15)}}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}.hidden{display:none!important}
+h1{font-size:28px;margin:0}h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:14px 0 8px}p{margin:5px 0}.muted{color:var(--muted);font-size:13px}.small{font-size:12px}
+.panel{background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 50px #0005}
+.btn,input,select,textarea{background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:10px 14px;transition:.18s}
+input,select,textarea{width:100%}textarea{min-height:70px;resize:vertical}select option{background:#121a28}
+.btn:hover{border-color:var(--blue);transform:translateY(-2px)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.primary{border:0;background:linear-gradient(135deg,#f0d283,#c49a42);color:#18130a;font-weight:750}
+.danger{border-color:var(--red);color:var(--red)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>input,.row>select{width:auto}
+.tag{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:#ffffff0a;color:var(--muted);border-radius:99px;padding:3px 10px;font-size:11px}
+.good{color:var(--green)}.bad{color:var(--red)}.gold{color:var(--gold)}.spacer{height:14px}
+.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.formgrid{display:grid;gap:11px;margin-top:12px}
+.notice{border-left:3px solid var(--gold);padding:10px 12px;background:#e0bb6a10;border-radius:0 12px 12px 0;color:var(--muted);font-size:13px}
+.entry{min-height:100vh;display:grid;place-items:center;padding:20px}
+.entrybox{max-width:900px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.brand{font-weight:800;letter-spacing:.14em;color:var(--gold)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.22em}
+.big{font-size:40px;letter-spacing:.2em;font-weight:800;color:var(--gold)}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{padding:20px 12px;border-right:1px solid var(--line);background:#080c14cc;backdrop-filter:blur(14px);display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow:auto}
+.side .brand{padding:0 10px 18px}
+.nav{border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:12px;color:var(--muted);display:flex;align-items:center;gap:8px;width:100%;position:relative}
+.nav:hover{color:var(--text);background:#ffffff0a}.nav.active{color:var(--text);background:linear-gradient(90deg,#e0bb6a26,transparent)}
+.badge{background:var(--gold);color:#18130a;font-size:11px;font-weight:800;border-radius:99px;padding:0 7px;margin-left:auto}
+.me{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:14px;background:#ffffff08}
+.content{padding:24px;max-width:1180px;width:100%;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.eq{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.balance{font-size:28px;font-weight:780;margin:4px 0}.curname{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+.statrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}.statrow:last-child{border:0}
+.list{display:grid;gap:8px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#ffffff06;border:1px solid var(--line);border-radius:14px;padding:11px}
+.item .col{flex:1;min-width:0;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;font-weight:600}td{font-size:13px}
+tr.st{cursor:pointer}tr.st:hover td{background:#ffffff08}tr.sel td{background:#e0bb6a12}
+.tablewrap{max-height:480px;overflow:auto}
+.pills{display:flex;gap:6px;margin:6px 0}.pill{border:1px solid var(--line);background:transparent;border-radius:99px;padding:3px 11px;font-size:12px;color:var(--muted)}.pill.on{color:#18130a;background:var(--gold);border-color:var(--gold)}
+.mini{background:#ffffff08;border:1px solid var(--line);border-radius:14px;padding:12px}
+.chartbox svg{width:100%;height:auto;display:block}
+#modal{position:fixed;inset:0;background:#03060bcc;backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;z-index:20}
+#modal .box{max-width:720px;width:100%;max-height:92vh;overflow:auto}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);padding:12px 18px;background:#162033;border:1px solid var(--gold);border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:30;max-width:90vw}#toast.show{opacity:1;transform:translateX(-50%)}#toast.err{border-color:var(--red)}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;height:auto;z-index:5;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.side .brand,.me{display:none}#nav{display:flex}.nav{white-space:nowrap;width:auto}.grid{grid-template-columns:1fr 1fr}.two,.eq{grid-template-columns:1fr}.content{padding:14px}}
+@media(max-width:560px){.entrybox{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i></div>
+
+<div id="entry" class="entry"><div class="entrybox">
+  <section class="panel"><div class="brand">METROPOLIS<small>SPIELZENTRALE</small></div><h1 style="margin-top:30px">Eine Stadt.<br>Viele Wege zum Erfolg.</h1><p class="muted">Erstelle ein Spiel als Spielleiter oder tritt mit einem Code bei. Bis zu 10 Spieler.</p><p class="muted" id="conn">Verbinde mit dem Server …</p></section>
+  <section class="panel">
+    <div class="field"><label>Dein Name</label><input id="name" maxlength="20" placeholder="z. B. Alex"></div>
+    <div class="spacer"></div>
+    <button class="btn primary" style="width:100%" onclick="createGame()">Neues Spiel erstellen (du wirst Spielleiter)</button>
+    <h3>oder beitreten</h3>
+    <div class="field"><label>Spielcode</label><input id="code" maxlength="8" placeholder="z. B. M7K4Q" style="text-transform:uppercase"></div>
+    <div class="spacer"></div>
+    <button class="btn" style="width:100%" onclick="joinGame()">Spiel beitreten</button>
+  </section>
+</div></div>
+
+<div id="lobby" class="entry hidden"><div class="panel" style="max-width:720px;width:100%" id="lobbybox"></div></div>
+
+<div id="app" class="app hidden">
+  <aside class="side"><div class="brand">METROPOLIS<small>SPIELZENTRALE</small></div><div id="nav"></div>
+    <div class="me"><div class="small muted">SPIEL</div><b id="sidegame"></b><div class="small muted" id="siderole"></div><button class="btn small" style="margin-top:10px;width:100%" onclick="leave()">Verlassen</button></div></aside>
+  <main class="content">
+    <div class="top"><div><div class="muted" id="gamelabel"></div><h1 id="pagetitle"></h1></div><div class="row"><span class="tag" id="roundtag"></span><span class="tag" id="totaltag"></span></div></div>
+    <div id="page"></div>
+  </main>
+</div>
+<div id="modal" class="hidden" onclick="if(event.target===this)closeModal()"><div class="box panel" id="modalbox"></div></div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>new Intl.NumberFormat("de-DE",{maximumFractionDigits:0}).format(Math.round(n));
+const m2=n=>new Intl.NumberFormat("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+const ROLES=["Normalspieler","Investor","Bankdirektor","Polizeichef","Bürgermeister","Journalist","Rechtsanwalt"];
+const val=id=>{const e=document.getElementById(id);return e?e.value:""};
+let ws,ST=null,page="home",sel="NOVA",range=30,pending=false,seenEv=null,hb=null;
+
+function toast(m,err){const e=$("#toast");e.textContent=m;e.className="show"+(err?" err":"");clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",3200)}
+function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));else toast("Keine Verbindung zum Server",true)}
+const act=(a,o)=>send(Object.assign({type:"act",a},o||{}));
+function connect(){
+  ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host);
+  ws.onopen=()=>{$("#conn").textContent="Mit dem Server verbunden.";const s=JSON.parse(localStorage.getItem("metro")||"null");if(s)send({type:"resume",code:s.code,id:s.id});clearInterval(hb);hb=setInterval(()=>send({type:"ping"}),25000)};
+  ws.onmessage=e=>{const m=JSON.parse(e.data);
+    if(m.type==="hello")localStorage.setItem("metro",JSON.stringify({code:m.code,id:m.id}));
+    else if(m.type==="state"){ST=m.s;checkEvent();softRender()}
+    else if(m.type==="err")toast(m.msg,true);
+    else if(m.type==="gone"){localStorage.removeItem("metro");ST=null;render()}};
+  ws.onclose=()=>{$("#conn").textContent="Verbindung getrennt, verbinde neu …";setTimeout(connect,1500)};
+}
+function createGame(){send({type:"create",name:val("name")})}
+function joinGame(){send({type:"join",name:val("name"),code:val("code")})}
+function leave(){if(confirm("Spiel wirklich verlassen? Du kommst nur mit dem Code zurück, wenn das Spiel noch in der Lobby ist.")){localStorage.removeItem("metro");location.reload()}}
+function softRender(){const a=document.activeElement;if(a&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName)&&ST&&ST.phase!=="lobby"&&$("#page").contains(a)){pending=true;return}render()}
+document.addEventListener("focusout",()=>{setTimeout(()=>{if(pending){const a=document.activeElement;if(!(a&&["INPUT","TEXTAREA","SELECT"].includes(a.tagName))){pending=false;render()}}},150)});
+
+/* ===== Navigation ===== */
+function pagesFor(){const r=ST.me.role,l=[["home","Übersicht"],["round","Meine Runde"],["bank","Bank"],["pay","Überweisen"],["stocks","Aktienmarkt"],["contracts","Verträge"]];
+  if(r!=="Polizeichef")l.push(["market","Schwarzmarkt"]);l.push(["politics","Politik & Presse"]);
+  if(r==="Polizeichef")l.push(["police","Polizei"]);if(ST.host)l.push(["host","Spielleiter"]);return l}
+function go(p){page=p;render()}
+function render(){
+  pending=false;
+  if(!ST){["#entry"].forEach(s=>$(s).classList.remove("hidden"));$("#lobby").classList.add("hidden");$("#app").classList.add("hidden");return}
+  $("#entry").classList.add("hidden");
+  if(ST.phase==="lobby"){$("#app").classList.add("hidden");$("#lobby").classList.remove("hidden");lobby();return}
+  $("#lobby").classList.add("hidden");$("#app").classList.remove("hidden");
+  const pg=pagesFor();if(!pg.find(x=>x[0]===page))page="home";
+  const pend=ST.approvals?ST.approvals.filter(a=>a.status==="offen").length:0;
+  $("#nav").innerHTML=pg.map(([k,n])=>`<button class="nav ${page===k?"active":""}" onclick="go('${k}')">${n}${(k==="bank"&&ST.me.role==="Polizeichef"&&pend)?`<span class="badge">${pend}</span>`:""}</button>`).join("");
+  $("#pagetitle").textContent=ST.phase==="ended"?"Endwertung":pg.find(x=>x[0]===page)[1];
+  $("#gamelabel").textContent="SPIEL · "+ST.code;$("#sidegame").textContent=ST.code;$("#siderole").textContent=ST.me.name+" · "+ST.me.role+(ST.host?" · Spielleiter":"");
+  $("#roundtag").textContent="Runde "+ST.round;$("#totaltag").textContent="Geld "+money(ST.me.cash+ST.me.dirty);
+  $("#page").innerHTML=ST.phase==="ended"?ended():PAGES[page]();
+}
+
+/* ===== Lobby ===== */
+function lobby(){
+  const h=ST.host;
+  $("#lobbybox").innerHTML=`<div class="brand">METROPOLIS<small>LOBBY</small></div><p class="muted" style="margin-top:18px">Spielcode, den du deinen Mitspielern gibst:</p><div class="big">${esc(ST.code)}</div>
+  <h3>Spieler (${ST.players.length} von 10)</h3><div class="list">${ST.players.map(p=>`<div class="item"><div class="col"><b>${esc(p.name)}</b> ${p.host?'<span class="tag gold">Spielleiter</span>':""} ${p.online?'<span class="tag good">online</span>':'<span class="tag">offline</span>'}</div>
+  ${h?`<select style="width:170px" onchange="act('setRole',{pid:'${p.id}',role:this.value})">${ROLES.map(r=>`<option ${r===p.role?"selected":""}>${r}</option>`).join("")}</select>`:`<span class="tag">${esc(p.role)}</span>`}</div>`).join("")}</div>
+  <div class="spacer"></div>
+  ${h?`<div class="row"><button class="btn" onclick="act('randomRoles')">Rollen zufällig verteilen</button><button class="btn primary" onclick="act('start')">Spiel starten</button></div><p class="muted" style="margin-top:10px">Bankdirektor und Polizeichef gibt es genau einmal und beide müssen vergeben sein. Alle anderen Rollen darfst du mehrfach vergeben.</p>`:`<div class="notice">Warte, bis der Spielleiter die Rollen verteilt und das Spiel startet.</div>`}
+  <div class="spacer"></div><button class="btn small" onclick="leave()">Verlassen</button>`;
+}
+
+/* ===== Hilfen für Seiten ===== */
+const others=()=>ST.players.filter(p=>p.id!==ST.me.id);
+const opt=(arr)=>arr.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.role)}</option>`).join("");
+const logList=(l,empty)=>l.length?`<div class="list">${l.map(x=>`<div class="item"><span class="col">${esc(x.text)}</span><span class="tag">Rd. ${x.r}</span></div>`).join("")}</div>`:`<p class="muted">${empty||"Noch keine Einträge."}</p>`;
+const newsList=n=>n.length?`<div class="list">${n.map(x=>`<div class="item"><div class="col"><b>${esc(x.title)}</b>${x.text?`<div class="muted">${esc(x.text)}</div>`:""}<div class="small muted">${esc(x.by)} · Runde ${x.r}</div></div><span class="tag">${esc({presse:"Presse",ereignis:"Ereignis",boerse:"Börse",gesetz:"Politik",karte:"Karte",system:"System"}[x.kind]||x.kind)}</span></div>`).join("")}</div>`:`<p class="muted">Noch keine Meldungen.</p>`;
+function pathFor(d,w,h,pad){const mn=Math.min(...d),mx=Math.max(...d),r=mx-mn||1,X=i=>i*w/(d.length-1),Y=v=>pad+(1-(v-mn)/r)*(h-2*pad);let p=`M${X(0)},${Y(d[0])}`;for(let i=1;i<d.length;i++)p+=` L${X(i)},${Y(d[i])}`;return{p,X,Y,mn,mx}}
+const spark=(d,col)=>{d=d.slice(-20);const g=pathFor(d,80,26,2);return `<svg width="80" height="26"><path d="${g.p}" fill="none" stroke="${col}" stroke-width="2"/></svg>`};
+const pctc=c=>(c.h.at(-1)/c.h.at(-2)-1)*100;
+
+/* ===== Seiten ===== */
+const PAGES={
+home(){const m=ST.me;return `<div class="grid"><div class="panel"><div class="curname">Spielgeld</div><div class="balance">${money(m.cash)} <span class="muted">G</span></div></div><div class="panel"><div class="curname">Schwarzgeld</div><div class="balance">${money(m.dirty)} <span class="muted">S₡</span></div></div><div class="panel"><div class="curname">Gehalt pro Runde</div><div class="balance">${money(m.salary)} <span class="muted">G</span></div></div></div><div class="spacer"></div>
+ <div class="two"><section class="panel"><h2>Meldungen</h2>${newsList(ST.news.slice(0,6))}</section>
+ <section class="panel"><h2>Spieler</h2><div class="list">${ST.players.map(p=>`<div class="item"><div class="col"><b>${esc(p.name)}</b>${p.host?" ★":""}<div class="muted">${esc(p.role)}</div></div>${p.finished?'<span class="tag good">fertig</span>':'<span class="tag">am Zug</span>'}</div>`).join("")}</div></section></div>
+ <div class="spacer"></div><section class="panel"><h2>Meine letzten Buchungen</h2>${logList(ST.logs.slice(0,8))}</section>`},
+
+round(){const m=ST.me;
+ const bonus=m.role==="Normalspieler"?`<section class="panel"><h2>Bonuskarte</h2><p class="muted">Jede Runde darfst du eine Karte ziehen: Gehaltserhöhung oder Treuebonus. Gezogen: ${m.drawn} von 50.</p><button class="btn primary" ${m.drewThisRound||!m.deckLeft?"disabled":""} onclick="act('drawBonus')">${m.drewThisRound?"Heute schon gezogen":"Karte ziehen"}</button></section>`:"";
+ const tips=m.role==="Investor"||m.tips.length?`<section class="panel"><h2>Marktipps (immer wahr)</h2>${m.tips.length?`<div class="list">${m.tips.map(t=>`<div class="item"><span class="col">${esc(t.text)}</span><span class="tag">Rd. ${t.r}</span></div>`).join("")}</div>`:'<p class="muted">Keine Tipps im Besitz. Als Investor bekommst du jede Runde einen.</p>'}<p class="small muted">Tipps kannst du im Schwarzmarkt anbieten.</p></section>`:"";
+ const hostCard=(m.role==="Polizeichef"||m.role==="Bankdirektor")?`<section class="panel"><h2>Sonderkarte für den Spielleiter</h2><p class="muted">Der Spielleiter darf sich nicht selbst ziehen. Das übernimmst du.</p>${ST.host?'<p class="muted">Du bist selbst Spielleiter.</p>':`<button class="btn" onclick="act('drawCard',{cat:'special',target:'${ST.hostId}'})">Sonderkarte ziehen</button>`}</section>`:"";
+ const items=m.items.length?`<section class="panel"><h2>Meine Schwarzmarkt-Käufe</h2><div class="list">${m.items.map(i=>`<div class="item"><div class="col"><b>${esc(i.title)}</b><div class="muted">${esc(i.desc)}</div>${i.tip?`<div class="gold">Tipp: ${esc(i.tip)}</div>`:""}<div class="small muted">von ${esc(i.from)}</div></div></div>`).join("")}</div></section>`:"";
+ return `<div class="eq"><section class="panel"><h2>Runde ${ST.round}</h2><p class="muted">Wenn du deinen Zug beendest, bekommst du dein Gehalt (${money(m.salary)} G${ST.law.incomeTax?`, minus ${ST.law.incomeTax*100} % Steuer`:""}). Sind alle fertig, endet die Runde und es gibt ein Börsenereignis.</p><div class="spacer"></div>
+ ${m.finished?'<span class="tag good">Du bist fertig. Warte auf die anderen.</span>':'<button class="btn primary" onclick="act(\'finish\')">Zug beenden und Gehalt kassieren</button>'}
+ <div class="spacer"></div><div class="small muted">Noch am Zug: ${ST.players.filter(p=>!p.finished).map(p=>esc(p.name)).join(", ")||"niemand"}</div></section>${bonus}</div><div class="spacer"></div><div class="eq">${tips}${hostCard}</div><div class="spacer"></div>${items}`},
+
+bank(){const m=ST.me,isB=m.role==="Bankdirektor",isP=m.role==="Polizeichef";
+ let h=`<div class="eq"><section class="panel"><h2>Auf das Bankkonto einzahlen</h2><p class="muted">Zum Beispiel für einen Immobilienkauf. Der Verwendungszweck ist Pflicht.</p><div class="formgrid"><div class="field"><label>Betrag (G)</label><input id="d_amt" type="number" min="1"></div><div class="field"><label>Verwendungszweck</label><input id="d_pur" maxlength="140" placeholder="z. B. Kauf der Immobilie Hauptstraße 3"></div><button class="btn primary" onclick="act('bankDeposit',{amt:val('d_amt'),purpose:val('d_pur')})">Einzahlen</button></div></section>`;
+ if(isB||isP)h+=`<section class="panel"><h2>Bankkonto</h2><div class="balance gold">${money(ST.bank.balance)} G</div><p class="muted">Sichtbar nur für Bankdirektor und Polizeichef.</p>${isB?`<h3>Auszahlung</h3><div class="formgrid"><div class="field"><label>Empfänger</label><select id="p_to">${opt(ST.players)}</select></div><div class="field"><label>Betrag (G)</label><input id="p_amt" type="number" min="1"></div><div class="field"><label>Verwendungszweck</label><input id="p_pur" maxlength="140"></div><button class="btn primary" onclick="act('bankPayout',{to:val('p_to'),amt:val('p_amt'),purpose:val('p_pur')})">Auszahlen</button></div><p class="small muted">An dich selbst und ab 10.000 G braucht es die Freigabe des Polizeichefs.</p>`:""}</section>`;
+ else h+=`<section class="panel"><h2>Hinweis</h2><p class="muted">Das Bankkonto sehen nur Bankdirektor und Polizeichef. Dein eigenes Geld siehst du in der Übersicht.</p></section>`;
+ h+=`</div>`;
+ if(isB||isP){const ap=ST.approvals||[];
+  h+=`<div class="spacer"></div><section class="panel"><h2>Freigaben</h2>${ap.length?`<div class="list">${ap.map(a=>`<div class="item"><div class="col"><b>${money(a.amt)} G an ${esc(a.toName)}</b><div class="muted">${esc(a.purpose)} · beantragt von ${esc(a.byName)}</div></div>${a.status==="offen"?(isP?`<div class="row"><button class="btn primary" onclick="act('decide',{id:${a.id},ok:true})">Freigeben</button><button class="btn danger" onclick="act('decide',{id:${a.id},ok:false})">Ablehnen</button></div>`:'<span class="tag">wartet auf Polizeichef</span>'):`<span class="tag ${a.status==="abgelehnt"?"bad":"good"}">${esc(a.status)}</span>`}</div>`).join("")}</div>`:'<p class="muted">Keine Anfragen.</p>'}</section>
+  <div class="spacer"></div><section class="panel"><h2>Banklogs</h2>${logList(ST.bank.logs)}</section>`}
+ return h},
+
+pay(){const m=ST.me;return `<div class="eq"><section class="panel"><h2>Überweisung an Spieler</h2><div class="formgrid"><div class="field"><label>Empfänger</label><select id="t_to">${opt(others())}</select></div><div class="field"><label>Währung</label><select id="t_cur"><option value="cash">Spielgeld (G)</option><option value="dirty">Schwarzgeld (S₡)</option></select></div><div class="field"><label>Betrag</label><input id="t_amt" type="number" min="1"></div><div class="field"><label>Verwendungszweck (Pflicht)</label><input id="t_pur" maxlength="140"></div><button class="btn primary" onclick="act('transfer',{to:val('t_to'),cur:val('t_cur'),amt:val('t_amt'),purpose:val('t_pur')})">Überweisen</button></div></section>
+ <section class="panel"><h2>Spielgeld ⇄ Schwarzgeld</h2><p class="muted">Kurs 1 : 1, maximal 2.000 pro Runde. Diese Runde genutzt: ${money(m.swapUsed)}.</p><div class="formgrid"><div class="field"><label>Richtung</label><select id="s_dir"><option value="toDirty">Spielgeld → Schwarzgeld</option><option value="toCash">Schwarzgeld → Spielgeld</option></select></div><div class="field"><label>Betrag</label><input id="s_amt" type="number" min="1"></div><button class="btn" onclick="act('swap',{dir:val('s_dir'),amt:val('s_amt')})">Tauschen</button></div></section></div><div class="spacer"></div><section class="panel"><h2>Meine Buchungen</h2>${logList(ST.logs)}</section>`},
+
+stocks(){const c=ST.stocks.find(x=>x.t===sel),h=ST.me.hold[c.t]||{q:0,avg:0},ch=pctc(c),d=c.h.slice(-range),W=600,H=200,g=pathFor(d,W,H,16),col=d.at(-1)>=d[0]?"#4fe0a4":"#ff6b7a";
+ const dep=ST.stocks.filter(x=>(ST.me.hold[x.t]||{}).q>0),tv=dep.reduce((a,x)=>a+ST.me.hold[x.t].q*x.p,0);
+ return `<div class="two"><section class="panel"><h2>26 Unternehmen</h2><div class="tablewrap"><table><thead><tr><th>Aktie</th><th>Branche</th><th>Kurs</th><th>Verlauf</th></tr></thead><tbody>${ST.stocks.map(x=>{const k=pctc(x);return `<tr class="st ${x.t===sel?"sel":""}" onclick="sel='${x.t}';render()"><td><b>${x.t}</b><div class="muted">${esc(x.n)}</div></td><td>${esc(x.s)}${x.start?' <span class="tag">Risiko</span>':""}</td><td>${m2(x.p)}<div class="${k>=0?"good":"bad"} small">${k>=0?"+":""}${k.toFixed(1)} %</div></td><td>${spark(x.h,k>=0?"#4fe0a4":"#ff6b7a")}</td></tr>`}).join("")}</tbody></table></div></section>
+ <section class="panel"><span class="tag">${esc(c.s)}</span><h2 style="font-size:20px;margin-top:8px">${esc(c.n)} <span class="muted">${c.t}</span></h2><div class="balance">${m2(c.p)} G <span class="${ch>=0?"good":"bad"}" style="font-size:15px">${ch>=0?"▲":"▼"} ${Math.abs(ch).toFixed(1)} %</span></div>
+ <div class="pills">${[10,30,60].map(n=>`<button class="pill ${range===n?"on":""}" onclick="range=${n};render()">${n} Rd.</button>`).join("")}</div>
+ <div class="chartbox"><svg viewBox="0 0 ${W} ${H}"><path d="${g.p} L${W},${H} L0,${H}Z" fill="${col}" opacity=".12"/><path d="${g.p}" fill="none" stroke="${col}" stroke-width="3"/><text x="6" y="12" fill="#8e9bb2" font-size="11">${m2(g.mx)}</text><text x="6" y="${H-4}" fill="#8e9bb2" font-size="11">${m2(g.mn)}</text></svg></div>
+ <div class="statrow"><span class="muted">Dein Bestand</span><b>${h.q} Stk. · Ø ${m2(h.avg)}</b></div>
+ <div class="row" style="margin-top:10px"><input id="qty" type="number" min="1" value="1" style="width:84px"><button class="btn primary" onclick="act('trade',{t:'${c.t}',qty:val('qty'),side:'buy'})">Kaufen</button><button class="btn" onclick="act('trade',{t:'${c.t}',qty:val('qty'),side:'sell'})">Verkaufen</button></div>
+ ${ST.law.stockTax?`<p class="small muted">Börsensteuer: ${ST.law.stockTax*100} % beim Verkauf.</p>`:""}</section></div>
+ <div class="spacer"></div><div class="eq"><section class="panel"><h2>Mein Depot</h2>${dep.length?`<table><thead><tr><th>Aktie</th><th>Stk.</th><th>Ø Kauf</th><th>Kurs</th><th>Wert</th><th>Gewinn</th></tr></thead><tbody>${dep.map(x=>{const hh=ST.me.hold[x.t],pl=(x.p-hh.avg)*hh.q;return `<tr class="st" onclick="sel='${x.t}';render()"><td><b>${x.t}</b></td><td>${hh.q}</td><td>${m2(hh.avg)}</td><td>${m2(x.p)}</td><td>${money(hh.q*x.p)}</td><td class="${pl>=0?"good":"bad"}">${pl>=0?"+":""}${money(pl)}</td></tr>`}).join("")}</tbody></table><div class="statrow"><span class="muted">Depotwert (zählt nicht für die Wertung)</span><b>${money(tv)} G</b></div>`:'<p class="muted">Du besitzt noch keine Aktien.</p>'}</section>
+ <section class="panel"><h2>Letzte 3 Börsenereignisse</h2>${ST.events.length?`<div class="list">${ST.events.map(e=>`<div class="item"><div class="col"><b>${esc(e.title)}</b><div class="small muted">Runde ${e.r} · ${e.mv.map(x=>`${x.t} <span class="${x.r>=0?"good":"bad"}">${x.r>=0?"+":""}${(x.r*100).toFixed(1)} %</span>`).join(" · ")}</div></div></div>`).join("")}</div>`:'<p class="muted">Noch keine Ereignisse. Das erste kommt am Ende von Runde 1.</p>'}</section></div>`},
+
+contracts(){return `<div class="eq"><section class="panel"><h2>Neuer Vertrag</h2><div class="formgrid"><div class="field"><label>Vertragspartner</label><select id="c_to">${opt(others())}</select></div><div class="field"><label>Titel</label><input id="c_title" maxlength="80"></div><div class="field"><label>Präambel</label><textarea id="c_pre" maxlength="800"></textarea></div><div class="field"><label>Bedingungen</label><textarea id="c_terms" maxlength="1500"></textarea></div><button class="btn primary" onclick="act('contractPropose',{to:val('c_to'),title:val('c_title'),pre:val('c_pre'),terms:val('c_terms')})">Vertrag vorschlagen</button></div><p class="small muted">Verträge sind Text. Der Server prüft Zahlungen nicht automatisch, dafür nutzt ihr die Überweisung.</p></section>
+ <section class="panel"><h2>Meine Verträge</h2>${ST.contracts.length?`<div class="list">${ST.contracts.map(c=>`<div class="item" style="align-items:flex-start"><div class="col"><b>${esc(c.title)}</b> <span class="tag ${c.status==="angenommen"?"good":c.status==="abgelehnt"?"bad":""}">${esc(c.status)}</span><div class="small muted">${esc(c.fromName)} → ${esc(c.toName)} · Runde ${c.r}</div>${c.pre?`<p class="muted"><i>${esc(c.pre)}</i></p>`:""}<p>${esc(c.terms)}</p></div>${c.status==="offen"&&c.to===ST.me.id?`<div class="row"><button class="btn primary" onclick="act('contractAnswer',{id:${c.id},ok:true})">Annehmen</button><button class="btn danger" onclick="act('contractAnswer',{id:${c.id},ok:false})">Ablehnen</button></div>`:""}</div>`).join("")}</div>`:'<p class="muted">Noch keine Verträge.</p>'}</section></div>`},
+
+market(){const m=ST.me;return `<div class="eq"><section class="panel"><h2>Angebot einstellen</h2><p class="muted">Bezahlt wird in Schwarzgeld. Der Polizeichef sieht nichts davon.</p><div class="formgrid"><div class="field"><label>Titel</label><input id="m_title" maxlength="80"></div><div class="field"><label>Beschreibung</label><textarea id="m_desc" maxlength="600"></textarea></div><div class="field"><label>Preis (S₡)</label><input id="m_price" type="number" min="1"></div>${m.tips.length?`<div class="field"><label>Marktipp beilegen (optional)</label><select id="m_tip"><option value="">Keiner</option>${m.tips.map(t=>`<option value="${t.id}">Runde ${t.r}: ${esc(t.text.slice(0,60))}…</option>`).join("")}</select></div>`:""}<button class="btn primary" onclick="act('marketPost',{title:val('m_title'),desc:val('m_desc'),price:val('m_price'),tipId:val('m_tip')})">Einstellen</button></div></section>
+ <section class="panel"><h2>Angebote</h2>${ST.market.length?`<div class="list">${ST.market.map(o=>`<div class="item"><div class="col"><b>${esc(o.title)}</b>${o.hasTip?' <span class="tag gold">mit Marktipp</span>':""}<div class="muted">${esc(o.desc)}</div><div class="small muted">von ${esc(o.sellerName)}</div></div><div style="text-align:right"><b>${money(o.price)} S₡</b><br>${o.mine?`<button class="btn small" onclick="act('marketCancel',{id:${o.id}})">Zurückziehen</button>`:`<button class="btn small primary" onclick="act('marketBuy',{id:${o.id}})">Kaufen</button>`}</div></div>`).join("")}</div>`:'<p class="muted">Keine Angebote.</p>'}</section></div>`},
+
+politics(){const m=ST.me,open=ST.laws.some(l=>l.status==="offen");
+ let h=`<div class="eq"><section class="panel"><h2>Gesetze</h2>`;
+ if(m.role==="Bürgermeister")h+=`<div class="formgrid"><div class="field"><label>Gesetz vorschlagen (alle stimmen ab)</label><select id="l_key">${ST.lawList.map(l=>`<option value="${l.key}">${esc(l.title)}</option>`).join("")}</select></div><button class="btn primary" ${open?"disabled":""} onclick="act('lawPropose',{key:val('l_key')})">${open?"Es läuft schon eine Abstimmung":"Zur Abstimmung stellen"}</button></div><div class="spacer"></div>`;
+ h+=ST.laws.length?`<div class="list">${ST.laws.map(l=>`<div class="item"><div class="col"><b>${esc(l.title)}</b> <span class="tag ${l.status==="angenommen"?"good":l.status==="abgelehnt"?"bad":""}">${esc(l.status)}</span><div class="muted">${esc(l.desc)}</div><div class="small muted">Ja ${l.yes} · Nein ${l.no}</div></div>${l.status==="offen"&&!l.voted?`<div class="row"><button class="btn primary" onclick="act('lawVote',{id:${l.id},yes:true})">Ja</button><button class="btn danger" onclick="act('lawVote',{id:${l.id},yes:false})">Nein</button></div>`:l.status==="offen"?'<span class="tag">abgestimmt</span>':""}</div>`).join("")}</div>`:'<p class="muted">Keine Gesetze.</p>';
+ h+=`</section><section class="panel"><h2>Presse</h2>`;
+ if(m.role==="Journalist")h+=`<div class="formgrid"><div class="field"><label>Titel</label><input id="n_title" maxlength="100"></div><div class="field"><label>Artikel</label><textarea id="n_text" maxlength="1000"></textarea></div><button class="btn primary" onclick="act('publish',{title:val('n_title'),text:val('n_text')})">Veröffentlichen</button></div><div class="spacer"></div>`;
+ h+=newsList(ST.news)+`</section></div><div class="spacer"></div><section class="panel"><h2>Beschwerde an den Polizeichef</h2><div class="row"><select id="b_to" style="min-width:200px">${opt(others())}</select><input id="b_txt" maxlength="600" placeholder="Worum geht es?" style="flex:1;min-width:200px"><button class="btn" onclick="act('complaint',{against:val('b_to'),text:val('b_txt')})">Einreichen</button></div>${ST.complaints.length?`<div class="list" style="margin-top:12px">${ST.complaints.map(c=>`<div class="item"><div class="col">${esc(c.fromName)} gegen ${esc(c.againstName)}: ${esc(c.text)}${c.note?`<div class="muted">Antwort: ${esc(c.note)}</div>`:""}</div><span class="tag">${esc(c.status)}</span></div>`).join("")}</div>`:""}</section>`;
+ return h},
+
+police(){const m=ST.me;return `<div class="eq"><section class="panel"><h2>Kontrolle</h2><p class="muted">Du siehst Kontostand und Buchungen eines Spielers. Der Spieler erfährt davon. Schwarzmarkt-Inhalte bleiben privat. Übrig in dieser Runde: <b>${2-m.controls}</b> von 2.</p><div class="row"><select id="k_to" style="min-width:200px">${opt(others())}</select><button class="btn primary" ${m.controls>=2?"disabled":""} onclick="act('control',{target:val('k_to')})">Kontrollieren</button></div></section>
+ <section class="panel"><h2>Strafe verhängen</h2><div class="formgrid"><div class="field"><label>Spieler</label><select id="f_to">${opt(others())}</select></div><div class="field"><label>Betrag (max. 5.000 G, geht an die Bank)</label><input id="f_amt" type="number" min="1" max="5000"></div><div class="field"><label>Begründung</label><input id="f_why" maxlength="200"></div><button class="btn danger" onclick="act('fine',{target:val('f_to'),amt:val('f_amt'),reason:val('f_why')})">Strafe verhängen</button></div></section></div>
+ <div class="spacer"></div><section class="panel"><h2>Kontrollergebnisse</h2>${ST.controls.length?ST.controls.map(c=>`<div class="mini" style="margin-bottom:10px"><b>${esc(c.name)}</b> <span class="tag">Runde ${c.r}</span><div class="muted">Spielgeld ${money(c.cash)} G · Schwarzgeld ${money(c.dirty)} S₡</div>${logList(c.logs.map(x=>({r:x.r,text:x.text})))}</div>`).join(""):'<p class="muted">Noch keine Kontrollen.</p>'}</section>
+ <div class="spacer"></div><section class="panel"><h2>Beschwerden</h2>${ST.complaints.length?`<div class="list">${ST.complaints.map(c=>`<div class="item"><div class="col">${esc(c.fromName)} gegen ${esc(c.againstName)}: ${esc(c.text)}</div>${c.status==="offen"?`<button class="btn small" onclick="act('complaintClose',{id:${c.id},note:prompt('Antwort oder Entscheidung:')||''})">Bearbeitet</button>`:`<span class="tag good">bearbeitet</span>`}</div>`).join("")}</div>`:'<p class="muted">Keine Beschwerden.</p>'}</section>`},
+
+host(){return `<div class="eq"><section class="panel"><h2>Karten ziehen</h2><div class="list"><div class="item"><div class="col"><b>Öffentliches Ereignis</b><div class="muted">Betrifft alle Spieler</div></div><button class="btn primary" onclick="act('drawCard',{cat:'public'})">Ziehen</button></div><div class="item"><div class="col"><b>Börsenereignis</b><div class="muted">Zusätzliche Kursbewegung sofort</div></div><button class="btn primary" onclick="act('drawCard',{cat:'bourse'})">Auslösen</button></div></div>
+ <h3>Sonderkarte für einen Spieler</h3><div class="row"><select id="h_to" style="min-width:200px">${opt(others())}</select><button class="btn primary" onclick="act('drawCard',{cat:'special',target:val('h_to')})">Ziehen</button></div><p class="small muted">Für dich selbst ziehen der Polizeichef oder der Bankdirektor.</p></section>
+ <section class="panel"><h2>Spielsteuerung</h2><button class="btn" onclick="act('forceRound')">Runde jetzt beenden (auch wenn nicht alle fertig sind)</button><div class="spacer"></div><button class="btn danger" onclick="endConfirm()">Spiel beenden</button></section></div>`}
+};
+
+function ended(){return `<section class="panel"><h2>Endwertung</h2><p class="muted">Gewertet werden Spielgeld und Schwarzgeld. Aktien zählen nicht.</p><div class="list">${ST.scores.map((s,i)=>`<div class="item"><div class="row"><b class="gold" style="font-size:22px;width:30px">${i+1}</b><div><b>${esc(s.name)}</b><div class="muted">${esc(s.role)}</div></div></div><b>${money(s.total)}</b></div>`).join("")}</div></section>`}
+
+/* ===== Modals ===== */
+function closeModal(){$("#modal").classList.add("hidden")}
+function endConfirm(){$("#modalbox").innerHTML=`<h2>Spiel beenden</h2><p>Für alle wird die Endwertung erstellt. Das kann nicht rückgängig gemacht werden. Tippe <b>SPIELENDE</b> ein:</p><input id="cw" autocomplete="off" oninput="$('#cgo').disabled=this.value.trim().toUpperCase()!=='SPIELENDE'"><div class="row" style="margin-top:12px"><button class="btn danger" id="cgo" disabled onclick="closeModal();act('end')">Endgültig beenden</button><button class="btn primary" onclick="closeModal()">Abbrechen</button></div>`;$("#modal").classList.remove("hidden")}
+function checkEvent(){const e=ST.events[0];if(!e)return;const key="ev"+ST.code;if(seenEv===null){seenEv=localStorage.getItem(key)|0}
+ if(e.id!==seenEv){const first=seenEv===0&&false;seenEv=e.id;localStorage.setItem(key,e.id);if(ST.phase!=="running")return;
+  $("#modalbox").innerHTML=`<span class="tag">Börsenereignis · Runde ${e.r}</span><h2 style="font-size:21px;margin-top:10px">${esc(e.title)}</h2><p class="muted">Die größten Bewegungen:</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0">${e.mv.map(x=>`<div class="mini"><b>${x.t}</b> <span class="muted">${esc(x.n)}</span><div class="${x.r>=0?"good":"bad"}" style="font-size:20px;font-weight:750">${x.r>=0?"▲ +":"▼ "}${(x.r*100).toFixed(1)} %</div><div class="small muted">Kurs ${m2(x.p)} G</div></div>`).join("")}</div><div class="row"><button class="btn primary" onclick="closeModal();go('stocks')">Zum Aktienmarkt</button><button class="btn" onclick="closeModal()">Schließen</button></div>`;
+  $("#modal").classList.remove("hidden")}}
+
+connect();
+</script>
+</body>
+</html>
